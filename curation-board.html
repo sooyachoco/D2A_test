@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>넥슨라이브 · 레퍼런스 큐레이션 보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
+  background: #0A0B10; color: #E9EBF2;
+  min-height: 100vh; padding: 32px 24px 120px;
+}
+.disp { font-family: 'Space Grotesk', system-ui, sans-serif; letter-spacing: -0.02em; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+/* ── 상단 헤더 ────────────────────────────────────── */
+.head {
+  max-width: 1720px; margin: 0 auto 32px;
+  padding: 24px 28px; background: linear-gradient(135deg, #14162B 0%, #0F1119 100%);
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 18px;
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+}
+.head .brand { display: flex; align-items: baseline; gap: 10px; }
+.head .brand h1 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.head .brand small { font-size: 12px; color: rgba(255,255,255,0.5); }
+.head .meta { display: flex; gap: 22px; margin-left: auto; }
+.head .meta .m { display: flex; flex-direction: column; gap: 3px; }
+.head .meta .m .l { font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 0.06em; text-transform: uppercase; font-family: 'Space Grotesk', sans-serif; }
+.head .meta .m .v { font-size: 13px; color: #fff; font-weight: 500; }
+
+/* ── 4열 그리드 ────────────────────────────────────── */
+.board {
+  max-width: 1720px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+}
+.col {
+  background: #11131C; border: 1px solid rgba(255,255,255,0.06); border-radius: 18px;
+  padding: 20px 18px; display: flex; flex-direction: column; min-height: 0;
+}
+.col .col-head { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.col .col-head .axis-t {
+  font-family: 'Space Grotesk', sans-serif; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(255,255,255,0.4); margin-bottom: 6px;
+}
+.col .col-head h2 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; color: #fff; margin-bottom: 6px; }
+.col .col-head p { font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.45; }
+
+.col[data-axis="layout"] .axis-t { color: #4EE1FF; }
+.col[data-axis="tone"] .axis-t { color: #FF7A3D; }
+.col[data-axis="system"] .axis-t { color: #D4FF3D; }
+.col[data-axis="readability"] .axis-t { color: #B69CFF; }
+
+/* ── 후보 카드 ─────────────────────────────────────── */
+.cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.card {
+  padding: 12px; background: #16192A; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;
+  cursor: pointer; transition: border-color .15s, background .15s;
+  position: relative;
+}
+.card:hover { border-color: rgba(78,225,255,0.28); }
+.card.picked {
+  border-color: #D4FF3D; background: linear-gradient(135deg, rgba(212,255,61,0.10), rgba(78,225,255,0.05));
+}
+.card.picked::after {
+  content: '✓'; position: absolute; top: 10px; right: 12px;
+  width: 22px; height: 22px; border-radius: 50%; background: #D4FF3D; color: #06091A;
+  display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px;
+}
+.card .thumb {
+  width: 100%; height: 88px; border-radius: 8px; margin-bottom: 10px; overflow: hidden; position: relative;
+}
+.card .thumb svg { width: 100%; height: 100%; display: block; }
+.card .cid {
+  display: inline-block; padding: 2px 7px; border-radius: 4px; background: rgba(255,255,255,0.08);
+  font-family: 'Space Grotesk', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: rgba(255,255,255,0.7);
+  margin-bottom: 6px;
+}
+.card .cname { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+.card .cexc { font-size: 12px; line-height: 1.45; color: rgba(255,255,255,0.68); margin-bottom: 8px; }
+.card .csrc { font-family: 'Space Grotesk', sans-serif; font-size: 10px; color: rgba(255,255,255,0.4); word-break: break-all; }
+.card .csrc a { color: rgba(78,225,255,0.7); }
+.card .csrc a:hover { color: #4EE1FF; }
+.card .seed { position: absolute; top: 10px; right: 12px; font-family: 'Space Grotesk', sans-serif; font-size: 9px; padding: 2px 6px; border-radius: 3px; background: rgba(78,225,255,0.15); color: #4EE1FF; letter-spacing: 0.06em; }
+.card.picked .seed { display: none; }
+
+/* ── 열 하단: 패스 / 추가 ──────────────────────────── */
+.col-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; gap: 8px; }
+.pass-btn {
+  flex: 1; padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,0.04);
+  border: 1px dashed rgba(255,255,255,0.14); font-size: 12px; color: rgba(255,255,255,0.65);
+  font-family: 'Space Grotesk', sans-serif; font-weight: 500; transition: all .14s;
+}
+.pass-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.pass-btn.on { background: rgba(255,255,255,0.14); color: #fff; border-style: solid; border-color: rgba(255,255,255,0.3); }
+.add-btn {
+  flex: none; width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.06);
+  display: grid; place-items: center; color: rgba(255,255,255,0.55);
+}
+.add-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+/* ── 최하단 요약 ───────────────────────────────────── */
+.summary {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(10,11,16,0.94); backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 16px 32px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+}
+.summary .picks { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.summary .pick {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 6px 12px; background: rgba(255,255,255,0.04); border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.06); min-width: 130px;
+}
+.summary .pick .l { font-family: 'Space Grotesk', sans-serif; font-size: 10px; color: rgba(255,255,255,0.5); letter-spacing: 0.06em; text-transform: uppercase; }
+.summary .pick .v { font-size: 13px; color: #fff; font-weight: 500; }
+.summary .pick.pending .v { color: rgba(255,255,255,0.35); font-style: italic; }
+.summary .pick[data-axis="layout"] .l { color: #4EE1FF; }
+.summary .pick[data-axis="tone"] .l { color: #FF7A3D; }
+.summary .pick[data-axis="system"] .l { color: #D4FF3D; }
+.summary .pick[data-axis="readability"] .l { color: #B69CFF; }
+.summary .conflict {
+  padding: 6px 12px; border-radius: 8px; background: rgba(255,122,61,0.15); border: 1px solid rgba(255,122,61,0.3);
+  color: #FFB08A; font-size: 12px; display: none;
+}
+.summary .conflict.on { display: block; }
+.summary .act { margin-left: auto; display: flex; gap: 8px; }
+.summary .act .clear {
+  padding: 8px 14px; border-radius: 8px; background: rgba(255,255,255,0.06);
+  font-size: 12px; color: rgba(255,255,255,0.7); font-family: 'Space Grotesk', sans-serif;
+}
+.summary .act .clear:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.summary .act .confirm {
+  padding: 10px 20px; border-radius: 8px; background: #D4FF3D; color: #06091A;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px; transition: transform .14s;
+}
+.summary .act .confirm:hover { transform: translateY(-2px); }
+.summary .act .confirm:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* 반응형 */
+@media (max-width: 1280px) { .board { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 720px) { .board { grid-template-columns: 1fr; } body { padding: 20px 12px 160px; } .summary { padding: 12px 16px; } .summary .picks { gap: 8px; } .summary .pick { min-width: 100px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<div class="head">
+  <div class="brand">
+    <h1 class="disp">넥슨라이브 · 레퍼런스 큐레이션 보드</h1>
+    <small>4축에서 각각 하나씩 골라 조합합니다 (또는 "패스"로 기본값 사용).</small>
+  </div>
+  <div class="meta">
+    <div class="m"><div class="l">Domain</div><div class="v">게임 · 라이브 방송</div></div>
+    <div class="m"><div class="l">Impression</div><div class="v">역동성 · 혁신/모던함 · 친근함</div></div>
+    <div class="m"><div class="l">Users</div><div class="v">넥슨 게임 유저 + 운영자</div></div>
+  </div>
+</div>
+
+<!-- 4열 보드 -->
+<div class="board">
+
+  <!-- ─── 축 1: 레이아웃 ─── -->
+  <div class="col" data-axis="layout">
+    <div class="col-head">
+      <div class="axis-t">Axis 1</div>
+      <h2 class="disp">레이아웃</h2>
+      <p>구조 · 그리드 · 정보 배치 · 화면 흐름</p>
+    </div>
+    <div class="cards" id="cards-layout">
+      <div class="card" data-id="L-1" data-name="Twitch">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#0E0E10"/><rect x="0" y="0" width="40" height="88" fill="#1F1F23"/><rect x="4" y="6" width="32" height="6" fill="#9146FF" rx="1"/><rect x="4" y="16" width="24" height="4" fill="#EFEFF1"/><rect x="4" y="24" width="24" height="4" fill="#9095A5"/><rect x="4" y="32" width="24" height="4" fill="#9095A5"/><rect x="46" y="8" width="110" height="60" fill="#9146FF" rx="3"/><rect x="46" y="72" width="24" height="10" fill="#26262C"/><rect x="74" y="72" width="24" height="10" fill="#26262C"/><rect x="102" y="72" width="24" height="10" fill="#26262C"/><rect x="130" y="72" width="26" height="10" fill="#26262C"/><rect x="162" y="0" width="38" height="88" fill="#1F1F23"/><circle cx="176" cy="20" r="3" fill="#EFEFF1"/><rect x="166" y="30" width="30" height="4" fill="#9095A5"/></svg></div>
+        <span class="cid">L-1</span><span class="seed">AI</span>
+        <div class="cname">Twitch</div>
+        <div class="cexc">좌측 240px sidebar + 12-col 메인 + 우측 채팅 사이드. 게임 스트리밍 3-column 클래식.</div>
+        <div class="csrc"><a href="https://www.twitch.tv/" target="_blank">twitch.tv</a></div>
+      </div>
+      <div class="card" data-id="L-2" data-name="CHZZK">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#0F1519"/><rect x="0" y="0" width="200" height="12" fill="#141C21"/><rect x="4" y="4" width="20" height="4" fill="#00FFA3"/><rect x="0" y="12" width="34" height="76" fill="#141C21"/><rect x="4" y="18" width="26" height="4" fill="#00FFA3"/><rect x="4" y="26" width="26" height="4" fill="#8B95A0"/><rect x="4" y="34" width="26" height="4" fill="#8B95A0"/><rect x="40" y="18" width="156" height="46" fill="#00FFA3" rx="3" opacity="0.85"/><rect x="40" y="70" width="34" height="14" fill="#1E2A32" rx="2"/><rect x="78" y="70" width="34" height="14" fill="#1E2A32" rx="2"/><rect x="116" y="70" width="34" height="14" fill="#1E2A32" rx="2"/><rect x="154" y="70" width="42" height="14" fill="#1E2A32" rx="2"/></svg></div>
+        <span class="cid">L-2</span><span class="seed">AI</span>
+        <div class="cname">CHZZK (네이버)</div>
+        <div class="cexc">좌측 카테고리 + 상단 슬림 GNB + 히어로 1개 폭 100% + 최근 방송 그리드. 국내 유저 익숙.</div>
+        <div class="csrc"><a href="https://chzzk.naver.com/" target="_blank">chzzk.naver.com</a></div>
+      </div>
+      <div class="card" data-id="L-3" data-name="Apple TV+">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#000"/><rect x="8" y="12" width="120" height="64" fill="#1C1C1E" rx="6"/><rect x="16" y="20" width="80" height="6" fill="#FFF" rx="1"/><rect x="16" y="32" width="60" height="4" fill="#8E8E93"/><rect x="16" y="58" width="40" height="12" fill="#FA243C" rx="2"/><rect x="132" y="12" width="60" height="30" fill="#3A3A3C" rx="4"/><rect x="132" y="46" width="60" height="30" fill="#48484A" rx="4"/></svg></div>
+        <span class="cid">L-3</span><span class="seed">AI</span>
+        <div class="cname">Apple TV+</div>
+        <div class="cexc">벤토 카드 그리드 (좌 대형 카드 + 우 스택). 게임 허브 §3.2 featured 레이아웃과 매칭.</div>
+        <div class="csrc"><a href="https://tv.apple.com/" target="_blank">tv.apple.com</a></div>
+      </div>
+      <div class="card" data-id="L-4" data-name="Netflix">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#000"/><rect x="0" y="0" width="200" height="36" fill="#141414"/><rect x="8" y="8" width="60" height="22" fill="#E50914" rx="2"/><rect x="8" y="42" width="30" height="6" fill="#FFF"/><rect x="8" y="52" width="34" height="30" fill="#333" rx="2"/><rect x="46" y="52" width="34" height="30" fill="#333" rx="2"/><rect x="84" y="52" width="34" height="30" fill="#333" rx="2"/><rect x="122" y="52" width="34" height="30" fill="#333" rx="2"/><rect x="160" y="52" width="34" height="30" fill="#333" rx="2"/></svg></div>
+        <span class="cid">L-4</span><span class="seed">AI</span>
+        <div class="cname">Netflix</div>
+        <div class="cexc">히어로 100% + 세로 스크롤 카테고리 스택 (row) + 카드 그리드 무한스크롤.</div>
+        <div class="csrc"><a href="https://www.netflix.com/" target="_blank">netflix.com</a></div>
+      </div>
+      <div class="card" data-id="L-5" data-name="The Game Awards">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#06091A"/><path d="M0 0 L100 0 L60 88 L0 88 Z" fill="#D4FF3D" opacity="0.9"/><path d="M100 0 L200 0 L200 88 L60 88 Z" fill="#0A1128"/><rect x="70" y="20" width="60" height="8" fill="#FFF"/><rect x="70" y="34" width="80" height="4" fill="#8B95A0"/><rect x="70" y="56" width="30" height="14" fill="#FF7A3D" rx="2"/></svg></div>
+        <span class="cid">L-5</span><span class="seed">AI</span>
+        <div class="cname">The Game Awards</div>
+        <div class="cexc">편집형 그리드 + 대각선 클리핑 + WebGL 시네마틱 히어로. Awwwards 수상.</div>
+        <div class="csrc"><a href="https://www.awwwards.com/inspiration/the-game-awards-3d-livestream" target="_blank">awwwards · Game Awards livestream</a></div>
+      </div>
+      <div class="card" data-id="L-6" data-name="Discord">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#313338"/><rect x="0" y="0" width="24" height="88" fill="#1E1F22"/><circle cx="12" cy="12" r="6" fill="#5865F2"/><circle cx="12" cy="26" r="6" fill="#57F287"/><circle cx="12" cy="40" r="6" fill="#EB459E"/><circle cx="12" cy="54" r="6" fill="#FEE75C"/><rect x="24" y="0" width="42" height="88" fill="#2B2D31"/><rect x="30" y="8" width="26" height="4" fill="#B5BAC1"/><rect x="30" y="18" width="20" height="4" fill="#B5BAC1"/><rect x="30" y="28" width="24" height="4" fill="#B5BAC1"/><rect x="66" y="0" width="134" height="88" fill="#313338"/><rect x="74" y="10" width="120" height="6" fill="#F2F3F5"/><rect x="74" y="20" width="80" height="4" fill="#B5BAC1"/></svg></div>
+        <span class="cid">L-6</span><span class="seed">AI</span>
+        <div class="cname">Discord</div>
+        <div class="cexc">좌측 서버 아이콘 컴팩트 스택(24px) + 채널 사이드 + 메인. 넥슨라이브 좌측 게임 목록 IA.</div>
+        <div class="csrc"><a href="https://discord.com/" target="_blank">discord.com</a></div>
+      </div>
+    </div>
+    <div class="col-foot">
+      <button class="pass-btn" data-axis="layout">패스 (기본값 사용)</button>
+      <button class="add-btn" title="다른 URL 추가">＋</button>
+    </div>
+  </div>
+
+  <!-- ─── 축 2: 톤앤매너 ─── -->
+  <div class="col" data-axis="tone">
+    <div class="col-head">
+      <div class="axis-t">Axis 2</div>
+      <h2 class="disp">톤앤매너</h2>
+      <p>컬러 · 감성 · 분위기 · 비주얼 무드</p>
+    </div>
+    <div class="cards" id="cards-tone">
+      <div class="card" data-id="T-1" data-name="CHZZK Dark Green">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#0F1519"/><rect x="10" y="10" width="60" height="68" fill="#00FFA3" rx="4"/><rect x="76" y="10" width="60" height="68" fill="#141C21" rx="4"/><rect x="142" y="10" width="48" height="68" fill="#FFF" rx="4"/></svg></div>
+        <span class="cid">T-1</span><span class="seed">AI</span>
+        <div class="cname">CHZZK 다크 그린</div>
+        <div class="cexc">오프-블랙(#0F1519) + 딥 그린 라이브 액센트(#00FFA3) + 화이트. 국내 유저 친근.</div>
+        <div class="csrc"><a href="https://chzzk.naver.com/" target="_blank">chzzk.naver.com</a></div>
+      </div>
+      <div class="card" data-id="T-2" data-name="Twitch Purple">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#0E0E10"/><rect x="10" y="10" width="60" height="68" fill="#9146FF" rx="4"/><rect x="76" y="10" width="60" height="68" fill="#1F1F23" rx="4"/><rect x="142" y="10" width="48" height="68" fill="#EFEFF1" rx="4"/></svg></div>
+        <span class="cid">T-2</span><span class="seed">AI</span>
+        <div class="cname">Twitch 퍼플+블랙</div>
+        <div class="cexc">퍼플(#9146FF) 스트리밍 클래식 + #0E0E10 다크 + 라이트 모드 지원. 게임 스트리밍 = 퍼플.</div>
+        <div class="csrc"><a href="https://www.twitch.tv/" target="_blank">twitch.tv</a></div>
+      </div>
+      <div class="card" data-id="T-3" data-name="Netflix Red">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#000"/><rect x="10" y="10" width="60" height="68" fill="#E50914" rx="4"/><rect x="76" y="10" width="60" height="68" fill="#141414" rx="4"/><rect x="142" y="10" width="48" height="68" fill="#FFF" rx="4"/></svg></div>
+        <span class="cid">T-3</span><span class="seed">AI</span>
+        <div class="cname">Netflix 레드+블랙</div>
+        <div class="cexc">시그니처 레드(#E50914) + 완전 블랙(#000). 강렬·긴박한 시청 무드. 방송 콘텐츠 지향.</div>
+        <div class="csrc"><a href="https://www.netflix.com/" target="_blank">netflix.com</a></div>
+      </div>
+      <div class="card" data-id="T-4" data-name="Cyberpunk Neon">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#0A1128"/><rect x="10" y="10" width="60" height="68" fill="#FFEE00" rx="4"/><rect x="76" y="10" width="60" height="68" fill="#00E7FF" rx="4"/><rect x="142" y="10" width="48" height="68" fill="#0A1128" rx="4" stroke="#00E7FF" stroke-width="2"/></svg></div>
+        <span class="cid">T-4</span><span class="seed">AI</span>
+        <div class="cname">Cyberpunk (Yellow+Cyan)</div>
+        <div class="cexc">옐로우(#FFEE00) + 시안(#00E7FF) + 딥 네이비. 미래적·역동적 극대화. 혁신/모던 톱.</div>
+        <div class="csrc"><a href="https://devpalettes.com/neon-color-palettes/" target="_blank">devpalettes.com</a></div>
+      </div>
+      <div class="card" data-id="T-5" data-name="Warm Playful">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#F8F6F0"/><rect x="10" y="10" width="60" height="68" fill="#FF7A3D" rx="4"/><rect x="76" y="10" width="60" height="68" fill="#F8F6F0" rx="4" stroke="#1A1A1F" stroke-width="1.5"/><rect x="142" y="10" width="48" height="68" fill="#1A1A1F" rx="4"/></svg></div>
+        <span class="cid">T-5</span><span class="seed">AI</span>
+        <div class="cname">Warm Playful (Orange+Cream)</div>
+        <div class="cexc">오렌지(#FF7A3D) + 오프-크림(#F8F6F0) + 차콜. 라이트 톤 친근함. 놀이터 감성.</div>
+        <div class="csrc"><a href="https://filmora.wondershare.com/video-creative-tips/gaming-color-palette.html" target="_blank">filmora · gaming palette</a></div>
+      </div>
+      <div class="card" data-id="T-6" data-name="Neon Playroom">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#0D0D0D"/><rect x="10" y="10" width="60" height="68" fill="#FF3366" rx="4"/><rect x="76" y="10" width="60" height="68" fill="#0BE9F1" rx="4"/><rect x="142" y="10" width="48" height="68" fill="#FFEA5C" rx="4"/></svg></div>
+        <span class="cid">T-6</span><span class="seed">AI</span>
+        <div class="cname">Neon Playroom (Magenta)</div>
+        <div class="cexc">마젠타(#FF3366) + 시안(#0BE9F1) + 옐로우 스티커. 인스타 세대 감성. 친근+역동.</div>
+        <div class="csrc"><a href="https://biznamelab.com/neon-color-palettes-branding-web-design/" target="_blank">biznamelab · neon palettes</a></div>
+      </div>
+    </div>
+    <div class="col-foot">
+      <button class="pass-btn" data-axis="tone">패스 (기본값 사용)</button>
+      <button class="add-btn" title="다른 URL 추가">＋</button>
+    </div>
+  </div>
+
+  <!-- ─── 축 3: 디자인시스템 ─── -->
+  <div class="col" data-axis="system">
+    <div class="col-head">
+      <div class="axis-t">Axis 3</div>
+      <h2 class="disp">디자인시스템</h2>
+      <p>토큰 · 컴포넌트 · 일관성 규칙</p>
+    </div>
+    <div class="cards" id="cards-system">
+      <div class="card" data-id="S-1" data-name="shadcn/ui + Tailwind v4">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#09090B"/><rect x="12" y="12" width="52" height="26" fill="#FAFAFA" rx="6"/><rect x="12" y="46" width="52" height="26" fill="#27272A" rx="6"/><rect x="72" y="12" width="52" height="26" fill="#27272A" rx="10"/><rect x="72" y="46" width="52" height="26" fill="#FAFAFA" rx="10"/><rect x="132" y="12" width="52" height="26" fill="#27272A" rx="14"/><rect x="132" y="46" width="52" height="26" fill="#FAFAFA" rx="14"/></svg></div>
+        <span class="cid">S-1</span><span class="seed">AI</span>
+        <div class="cname">shadcn/ui + Tailwind v4</div>
+        <div class="cexc">CSS 변수 토큰 · radius 8/12/16 · subtle shadow · rounded-lg 기본. 2026 웹 표준.</div>
+        <div class="csrc"><a href="https://www.maviklabs.com/blog/design-tokens-tailwind-v4-2026/" target="_blank">Mavik Labs · tokens 2026</a></div>
+      </div>
+      <div class="card" data-id="S-2" data-name="Material 3">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#1C1B1F"/><rect x="12" y="12" width="52" height="26" fill="#6750A4" rx="2"/><rect x="12" y="46" width="52" height="26" fill="#6750A4" rx="8"/><rect x="72" y="12" width="52" height="26" fill="#6750A4" rx="12"/><rect x="72" y="46" width="52" height="26" fill="#6750A4" rx="16"/><rect x="132" y="12" width="52" height="26" fill="#6750A4" rx="20"/><rect x="132" y="46" width="52" height="26" fill="#6750A4" rx="28"/></svg></div>
+        <span class="cid">S-2</span><span class="seed">AI</span>
+        <div class="cname">Material 3 (Google)</div>
+        <div class="cexc">8dp 그리드 · radius 4/8/12/16/28 · elevation 0~5 · 3-tier 토큰. 검증된 안정성.</div>
+        <div class="csrc"><a href="https://m3.material.io/" target="_blank">m3.material.io</a></div>
+      </div>
+      <div class="card" data-id="S-3" data-name="Radix Themes">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#111113"/><rect x="12" y="14" width="176" height="6" fill="#3E63DD"/><rect x="12" y="26" width="150" height="6" fill="#5B7CFA" opacity="0.85"/><rect x="12" y="38" width="120" height="6" fill="#7893FC" opacity="0.7"/><rect x="12" y="50" width="90" height="6" fill="#95A9FD" opacity="0.55"/><rect x="12" y="62" width="60" height="6" fill="#B4C4FE" opacity="0.4"/><rect x="12" y="74" width="30" height="6" fill="#D5DEFF" opacity="0.3"/></svg></div>
+        <span class="cid">S-3</span><span class="seed">AI</span>
+        <div class="cname">Radix Themes</div>
+        <div class="cexc">12-step color scale + 9-step space + focus ring 프리셋. 접근성 강조.</div>
+        <div class="csrc"><a href="https://www.radix-ui.com/themes" target="_blank">radix-ui.com</a></div>
+      </div>
+      <div class="card" data-id="S-4" data-name="Apple HIG">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#000"/><rect x="20" y="12" width="80" height="30" fill="#1C1C1E" rx="16"/><rect x="20" y="48" width="160" height="26" fill="#2C2C2E" rx="20"/><rect x="108" y="12" width="72" height="30" fill="#0A84FF" rx="14"/></svg></div>
+        <span class="cid">S-4</span><span class="seed">AI</span>
+        <div class="cname">Apple HIG</div>
+        <div class="cexc">넉넉한 여백 · 큰 radius(16~28) · subtle shadow. Apple TV+ 톤과 매칭. 프리미엄.</div>
+        <div class="csrc"><a href="https://developer.apple.com/design/human-interface-guidelines/" target="_blank">developer.apple.com/design/hig</a></div>
+      </div>
+      <div class="card" data-id="S-5" data-name="Naver Whale">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#F5F6F7"/><rect x="12" y="12" width="60" height="30" fill="#03C75A" rx="4"/><rect x="80" y="12" width="60" height="30" fill="#FFF" rx="4" stroke="#DDE0E4"/><rect x="148" y="12" width="40" height="30" fill="#212328" rx="4"/><rect x="12" y="50" width="176" height="24" fill="#FFF" rx="4" stroke="#DDE0E4"/></svg></div>
+        <span class="cid">S-5</span><span class="seed">AI</span>
+        <div class="cname">Naver Whale UI Kit</div>
+        <div class="cexc">국내 서비스 컨벤션 · 실용적 radius(4~8) · 명확한 구분선 · 익숙한 위계.</div>
+        <div class="csrc"><a href="https://whale.naver.com/" target="_blank">whale.naver.com</a></div>
+      </div>
+      <div class="card" data-id="S-6" data-name="Linear">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#080808"/><rect x="12" y="12" width="176" height="20" fill="none" stroke="#26262A" rx="6"/><rect x="20" y="18" width="50" height="8" fill="#F4F4F5"/><rect x="12" y="40" width="176" height="20" fill="none" stroke="#26262A" rx="6"/><rect x="20" y="46" width="80" height="8" fill="#A1A1AA"/><rect x="12" y="68" width="176" height="16" fill="#5E6AD2" rx="6"/><rect x="20" y="73" width="42" height="6" fill="#FFF"/></svg></div>
+        <span class="cid">S-6</span><span class="seed">AI</span>
+        <div class="cname">Linear (Product)</div>
+        <div class="cexc">조밀한 8pt · elevation 없음(테두리만) · monotone. 사내 운영 콘솔 적합.</div>
+        <div class="csrc"><a href="https://linear.app/" target="_blank">linear.app</a></div>
+      </div>
+    </div>
+    <div class="col-foot">
+      <button class="pass-btn" data-axis="system">패스 (기본값 사용)</button>
+      <button class="add-btn" title="다른 URL 추가">＋</button>
+    </div>
+  </div>
+
+  <!-- ─── 축 4: 가독성 ─── -->
+  <div class="col" data-axis="readability">
+    <div class="col-head">
+      <div class="axis-t">Axis 4</div>
+      <h2 class="disp">가독성</h2>
+      <p>타이포 · 위계 · 대비 · 접근성</p>
+    </div>
+    <div class="cards" id="cards-readability">
+      <div class="card" data-id="R-1" data-name="Pretendard 표준">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#F5F6F7"/><text x="12" y="30" font-family="Pretendard,Noto Sans KR" font-size="20" font-weight="700" fill="#212328">넥슨라이브</text><text x="12" y="52" font-family="Pretendard,Noto Sans KR" font-size="14" fill="#4C525A">지금 라이브 중</text><text x="12" y="72" font-family="Pretendard,Noto Sans KR" font-size="10" fill="#8B95A0">방송 8개 · 시청자 24,180</text></svg></div>
+        <span class="cid">R-1</span><span class="seed">AI</span>
+        <div class="cname">Pretendard 표준 (국내)</div>
+        <div class="cexc">body 14~15px · H1 32~40px · 1:1.25 scale · line-height 1.6. 국내 표준 위계.</div>
+        <div class="csrc"><a href="https://cactus.tistory.com/306" target="_blank">Pretendard 문서</a></div>
+      </div>
+      <div class="card" data-id="R-2" data-name="Refactoring UI">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#F8FAFC"/><text x="12" y="32" font-family="Inter,system-ui" font-size="24" font-weight="800" fill="#0F172A" letter-spacing="-0.02em">Nexon Live</text><text x="12" y="56" font-family="Inter,system-ui" font-size="14" fill="#475569">지금 시청 가능한 방송</text><text x="12" y="76" font-family="Inter,system-ui" font-size="12" fill="#94A3B8">24,180 viewers · 8 streams</text></svg></div>
+        <span class="cid">R-2</span><span class="seed">AI</span>
+        <div class="cname">Refactoring UI 스케일</div>
+        <div class="cexc">modular scale 1:1.333 · body 16px · H1 48px · desktop 위계. 실용적 밸런스.</div>
+        <div class="csrc"><a href="https://www.refactoringui.com/" target="_blank">refactoringui.com</a></div>
+      </div>
+      <div class="card" data-id="R-3" data-name="Awwwards Editorial">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#06091A"/><text x="12" y="42" font-family="Space Grotesk,sans-serif" font-size="30" font-weight="700" fill="#D4FF3D" letter-spacing="-0.04em">LIVE</text><text x="12" y="62" font-family="Noto Sans KR" font-size="10" fill="#FFF">지금 바로 보는 라이브</text><text x="12" y="78" font-family="Space Grotesk,sans-serif" font-size="8" fill="#5D6274" letter-spacing="0.1em">08.19 · 19:30 KST</text></svg></div>
+        <span class="cid">R-3</span><span class="seed">AI</span>
+        <div class="cname">Awwwards Editorial</div>
+        <div class="cexc">대형 H1 72~96px (Bricolage/Space Grotesk) · body 16~17px · lh 1.65. 표현적.</div>
+        <div class="csrc"><a href="https://www.awwwards.com/websites/typography/" target="_blank">awwwards · typography</a></div>
+      </div>
+      <div class="card" data-id="R-4" data-name="WCAG AA Minimum">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#FFF"/><rect x="0" y="0" width="200" height="44" fill="#000"/><text x="12" y="20" font-family="system-ui" font-size="12" font-weight="600" fill="#FFF">WCAG AA · 4.5:1</text><text x="12" y="36" font-family="system-ui" font-size="10" fill="#CCC">대비 · line-height 1.5 · lettering 0.12em</text><rect x="12" y="54" width="176" height="1" fill="#000"/><text x="12" y="72" font-family="system-ui" font-size="11" fill="#000">accessible baseline</text></svg></div>
+        <span class="cid">R-4</span><span class="seed">AI</span>
+        <div class="cname">WCAG AA Minimum</div>
+        <div class="cexc">대비 4.5:1(본문)/3:1(large) · line-height ≥1.5 · letter-spacing 0.12em+. 접근성 하한.</div>
+        <div class="csrc"><a href="https://www.w3.org/WAI/WCAG21/quickref/" target="_blank">w3.org/WAI/WCAG21</a></div>
+      </div>
+      <div class="card" data-id="R-5" data-name="YouTube 시청형">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#0F0F0F"/><rect x="12" y="12" width="60" height="34" fill="#333" rx="6"/><text x="80" y="24" font-family="Roboto,system-ui" font-size="12" font-weight="500" fill="#FFF">방송 제목입니다</text><text x="80" y="38" font-family="Roboto,system-ui" font-size="10" fill="#AAA">채널명</text><text x="80" y="50" font-family="Roboto,system-ui" font-size="10" fill="#AAA">조회수 24K · 3일 전</text><rect x="12" y="54" width="60" height="34" fill="#333" rx="6"/></svg></div>
+        <span class="cid">R-5</span><span class="seed">AI</span>
+        <div class="cname">YouTube 시청형 스케일</div>
+        <div class="cexc">body 14px · title 16~18px · 조밀한 위계 · 카드 폭에 최적화. 시청 리스트에 적합.</div>
+        <div class="csrc"><a href="https://www.youtube.com/" target="_blank">youtube.com</a></div>
+      </div>
+      <div class="card" data-id="R-6" data-name="Notion/Linear 조밀형">
+        <div class="thumb"><svg viewBox="0 0 200 88" preserveAspectRatio="none"><rect width="200" height="88" fill="#191919"/><text x="12" y="22" font-family="Inter,system-ui" font-size="13" font-weight="600" fill="#EDECE9">Compact Interface</text><text x="12" y="38" font-family="Inter,system-ui" font-size="11" fill="#8D8B87">dense hierarchy, tight spacing</text><rect x="12" y="46" width="176" height="0.5" fill="#333"/><text x="12" y="62" font-family="Inter,system-ui" font-size="11" fill="#8D8B87">operator console · admin panel</text><text x="12" y="78" font-family="Inter,system-ui" font-size="11" fill="#EDECE9">↳ 14px baseline</text></svg></div>
+        <span class="cid">R-6</span><span class="seed">AI</span>
+        <div class="cname">Notion/Linear 조밀형</div>
+        <div class="cexc">body 13~14px · tight tracking · elevation 없음. 사내 운영 콘솔·대시보드용.</div>
+        <div class="csrc"><a href="https://linear.app/" target="_blank">linear.app</a></div>
+      </div>
+    </div>
+    <div class="col-foot">
+      <button class="pass-btn" data-axis="readability">패스 (기본값 사용)</button>
+      <button class="add-btn" title="다른 URL 추가">＋</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 최하단 요약 -->
+<div class="summary">
+  <div class="picks">
+    <div class="pick pending" data-axis="layout"><div class="l">레이아웃</div><div class="v">미선택</div></div>
+    <div class="pick pending" data-axis="tone"><div class="l">톤앤매너</div><div class="v">미선택</div></div>
+    <div class="pick pending" data-axis="system"><div class="l">디자인시스템</div><div class="v">미선택</div></div>
+    <div class="pick pending" data-axis="readability"><div class="l">가독성</div><div class="v">미선택</div></div>
+  </div>
+  <div class="conflict" id="conflict-panel"></div>
+  <div class="act">
+    <button class="clear" onclick="clearPicks()">초기화</button>
+    <button class="confirm" id="confirm-btn" disabled>선택 완료 (0/4)</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const AXES = ['layout','tone','system','readability'];
+  const state = {};
+  const STORAGE_KEY = 'nxlive-curation-picks';
+
+  // Restore
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    Object.assign(state, saved);
+  } catch(e){}
+
+  function render() {
+    AXES.forEach(ax => {
+      document.querySelectorAll(`#cards-${ax} .card`).forEach(c => c.classList.remove('picked'));
+      const passBtn = document.querySelector(`.pass-btn[data-axis="${ax}"]`);
+      passBtn.classList.remove('on');
+      const pickDiv = document.querySelector(`.summary .pick[data-axis="${ax}"] .v`);
+      const pickWrap = document.querySelector(`.summary .pick[data-axis="${ax}"]`);
+      const cur = state[ax];
+      if (cur === 'PASS') {
+        passBtn.classList.add('on');
+        pickWrap.classList.remove('pending');
+        pickDiv.textContent = '패스 (기본값)';
+      } else if (cur) {
+        const c = document.querySelector(`#cards-${ax} .card[data-id="${cur}"]`);
+        if (c) {
+          c.classList.add('picked');
+          pickWrap.classList.remove('pending');
+          pickDiv.textContent = `${cur} · ${c.dataset.name}`;
+        }
+      } else {
+        pickWrap.classList.add('pending');
+        pickDiv.textContent = '미선택';
+      }
+    });
+    const filled = AXES.filter(a => state[a]).length;
+    const btn = document.getElementById('confirm-btn');
+    btn.textContent = `선택 완료 (${filled}/4)`;
+    btn.disabled = filled < 4;
+    detectConflict();
+  }
+
+  function detectConflict() {
+    const conflicts = [];
+    // T-3 강렬 톤(Netflix Red) + S-6 조밀 시스템(Linear) → 시각 과부하
+    if ((state.tone === 'T-3' || state.tone === 'T-4') && state.system === 'S-6') {
+      conflicts.push('강렬한 톤(T-3/T-4) + 조밀한 시스템(S-6) — 시각적 과부하 가능성');
+    }
+    // R-3 대형 표현 타이포 + L-1 조밀 3-column 트위치 → 정보 밀도 상충
+    if (state.readability === 'R-3' && state.layout === 'L-1') {
+      conflicts.push('대형 표현 타이포(R-3) + 조밀 3-column(L-1) — 정보 밀도 상충');
+    }
+    // R-6 조밀형 + T-5 밝은 라이트 톤 → 사내 콘솔 대시보드와 감성 라이트 불일치
+    if (state.readability === 'R-6' && state.tone === 'T-5') {
+      conflicts.push('조밀 사내형(R-6) + 밝은 놀이터 톤(T-5) — 사용 맥락 불일치');
+    }
+    // R-4 WCAG minimum + T-4 Cyberpunk 고채도 → 대비 미달 우려
+    if (state.readability === 'R-4' && state.tone === 'T-4') {
+      conflicts.push('WCAG AA 하한(R-4) + Cyberpunk 고채도(T-4) — 대비 4.5:1 확보 어려움 가능성');
+    }
+    const panel = document.getElementById('conflict-panel');
+    if (conflicts.length) {
+      panel.classList.add('on');
+      panel.innerHTML = '⚠ 상충 감지: ' + conflicts.join(' · ');
+    } else {
+      panel.classList.remove('on');
+      panel.innerHTML = '';
+    }
+  }
+
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  // Card click
+  document.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('click', () => {
+      const ax = c.closest('.col').dataset.axis;
+      const id = c.dataset.id;
+      state[ax] = (state[ax] === id) ? null : id;
+      save(); render();
+    });
+  });
+  // Pass click
+  document.querySelectorAll('.pass-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const ax = b.dataset.axis;
+      state[ax] = (state[ax] === 'PASS') ? null : 'PASS';
+      save(); render();
+    });
+  });
+  // Add btn
+  document.querySelectorAll('.add-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const ax = b.closest('.col').dataset.axis;
+      const url = prompt(`${ax} 축에 추가할 URL 을 입력하세요:`);
+      if (url) alert(`추가 요청: ${url}\n\n채팅으로 "레퍼런스 추가: ${ax} = ${url}" 을 알려주시면 AI가 후보 카드로 편입해드립니다.`);
+    });
+  });
+  window.clearPicks = function() {
+    if (!confirm('선택을 모두 초기화할까요?')) return;
+    AXES.forEach(a => delete state[a]);
+    save(); render();
+  };
+  document.getElementById('confirm-btn').addEventListener('click', () => {
+    const summary = AXES.map(a => {
+      const v = state[a];
+      if (v === 'PASS') return `${a}: PASS`;
+      const c = document.querySelector(`#cards-${a} .card[data-id="${v}"]`);
+      return `${a}: ${v} · ${c?.dataset.name || '?'}`;
+    }).join('\n');
+    alert(`선택 완료:\n\n${summary}\n\n채팅창에 "선택 완료" 라고 답해주시면 AI가 결과를 design-direction.md에 반영합니다.`);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
